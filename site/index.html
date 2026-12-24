@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Delegation poker</title>
+  <meta name="description" content="Delegation poker en ligne : chaque membre de l'équipe choisit en secret un niveau de délégation de 1 à 7, on révèle, on en discute, et le delegation board garde qui décide quoi. Sans compte, sans publicité.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <script>
+    // Thème appliqué avant l'affichage : choix mémorisé, sinon réglage du système.
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('delegation.theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="app.css?v=__VERSION__">
+  <script type="module" src="js/theme.js?v=__VERSION__"></script>
+  <script type="module" src="js/app.js?v=__VERSION__"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" id="brand-link">
+      <span class="brand-mark" aria-hidden="true" id="brand-mark"></span>Delegation poker
+    </a>
+    <div class="topbar-actions">
+      <span class="chip chip-demo" id="demo-chip" hidden>Démo</span>
+      <a class="toolbox-link" href="https://agileroy.github.io/outils/" title="Tous les outils de la boîte à outils"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Boîte à outils</span></a>
+      <a class="toolbox-link feedback-link" href="https://www.linkedin.com/in/leroy-vincent/" target="_blank" rel="noopener" title="Signaler un bug ou partager une idée : écrivez-moi sur LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/><path d="M9 10.5h6M9 13.5h4"/></svg><span>Un bug, une idée ?</span></a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Passer en thème sombre" title="Passer en thème sombre">
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="banner" id="banner" role="status" hidden></p>
+
+  <main>
+    <p class="loading" id="loading">Connexion…</p>
+
+    <!-- Accueil -->
+    <section class="screen" id="screen-home" hidden>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-text">
+          <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Delegation poker · sans compte</span>
+          <h1 class="hero-title" id="hero-title">Dans l'équipe, <em>qui décide quoi&nbsp;?</em></h1>
+          <p class="hero-lede">Pour chaque décision, chacun choisit en secret un niveau de délégation, du manager qui décide seul à l'équipe qui décide seule. On révèle, on compare, et le board garde ce que vous avez convenu.</p>
+          <ol class="hero-steps">
+            <li><span class="hs-num" aria-hidden="true">1</span><span><strong>Listez les décisions</strong> à clarifier et affichez le QR code.</span></li>
+            <li><span class="hs-num" aria-hidden="true">2</span><span><strong>Chacun choisit une carte</strong> de 1 à 7, depuis son téléphone.</span></li>
+            <li><span class="hs-num" aria-hidden="true">3</span><span><strong>Révélez</strong>, écoutez les extrêmes, puis retenez un niveau.</span></li>
+          </ol>
+        </div>
+        <ol class="levels" id="levels-list" aria-label="Les 7 niveaux de délégation"></ol>
+      </section>
+      <p class="notice" id="home-error" role="alert" hidden></p>
+      <div class="home-grid">
+        <form class="panel" id="create-form" novalidate>
+          <h2>Animer une séance</h2>
+          <label class="field"><span>Équipe ou sujet <span class="muted">(facultatif)</span></span>
+            <input id="title-input" name="title" maxlength="80" autocomplete="off" placeholder="Équipe Paiement">
+          </label>
+          <label class="field"><span>Décisions à clarifier, une par ligne <span class="muted">(facultatif)</span></span>
+            <textarea id="decisions-input" name="decisions" rows="4" placeholder="Dates de congés&#10;Recruter un nouveau membre&#10;Choix techniques"></textarea>
+          </label>
+          <button type="submit" class="button button-primary button-large" id="create-submit">Créer la séance</button>
+          <p class="hint is-error" id="create-error" role="alert"></p>
+        </form>
+        <form class="panel" id="join-form" novalidate>
+          <h2>Participer</h2>
+          <label class="field">Code affiché par l'animateur
+            <input id="code-input" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="ABCD" class="code-input">
+          </label>
+          <button type="submit" class="button button-ghost button-large" id="join-submit">Rejoindre</button>
+          <p class="hint is-error" id="join-error" role="alert"></p>
+        </form>
+      </div>
+      <section class="panel mine-panel" id="mine-panel" aria-labelledby="mine-title" hidden>
+        <div class="panel-head">
+          <h2 id="mine-title">Mes séances</h2>
+          <span class="muted small">Gardées dans ce navigateur, supprimées après 180 jours</span>
+        </div>
+        <ul class="mine-list" id="mine-list"></ul>
+      </section>
+      <p class="credits muted small">Delegation Poker est une pratique de <a href="https://management30.com/practice/delegation-poker/" target="_blank" rel="noopener">Management 3.0</a> créée par Jurgen Appelo. Outil indépendant : textes et dessins des cartes propres à ce site.</p>
+    </section>
+
+    <!-- Vue participant -->
+    <section class="screen play-screen" id="screen-play" hidden>
+      <header class="vote-head">
+        <p class="eyebrow">Delegation poker · <span id="play-code"></span></p>
+        <h1 id="play-title"></h1>
+        <p class="muted small" id="play-me" hidden>Vous jouez en tant que <strong id="play-name"></strong> <button type="button" class="link-button" id="name-edit">Modifier</button></p>
+      </header>
+
+      <form class="panel" id="name-form" novalidate hidden>
+        <label class="field">Votre prénom
+          <input id="name-input" name="name" maxlength="20" autocomplete="given-name">
+        </label>
+        <label class="check"><input type="checkbox" id="manager-input"><span>Je suis le manager de l'équipe<br><span class="muted small">Votre carte sera signalée, pour comparer votre vision à celle de l'équipe.</span></span></label>
+        <button type="submit" class="button button-primary button-large" id="name-submit">Rejoindre</button>
+        <p class="hint is-error" id="name-error" role="alert"></p>
+        <p class="muted small">Votre prénom apparaît à côté de votre carte après la révélation. Il est effacé avec la séance.</p>
+      </form>
+
+      <p class="panel wait" id="play-wait" role="status" hidden></p>
+
+      <section class="panel" id="vote-panel" aria-labelledby="vote-title" hidden>
+        <h2 class="vote-title" id="vote-title"></h2>
+        <p class="muted" id="vote-question">Quel niveau de délégation pour cette décision&nbsp;?</p>
+        <div class="cards" id="cards" role="radiogroup" aria-labelledby="vote-title"></div>
+        <p class="hint" id="vote-status" role="status"></p>
+        <div id="play-results" class="results" hidden></div>
+      </section>
+
+      <section class="panel" id="play-board" aria-labelledby="play-board-title" hidden>
+        <h2 id="play-board-title">Delegation board</h2>
+        <ul class="board" id="play-board-list"></ul>
+      </section>
+    </section>
+
+    <!-- Vue animateur -->
+    <section class="screen host-screen" id="screen-host" hidden>
+      <header class="host-head">
+        <div>
+          <p class="eyebrow" id="host-date"></p>
+          <h1 id="host-title"></h1>
+        </div>
+        <div class="host-head-actions">
+          <a class="button button-ghost" href="./" id="host-home">Mes séances</a>
+          <button type="button" class="button button-ghost button-danger" id="host-delete">Supprimer</button>
+        </div>
+      </header>
+
+      <div class="host-grid">
+        <section class="panel join-panel" aria-labelledby="join-title">
+          <h2 id="join-title">Pour participer</h2>
+          <div class="qr" id="qr"></div>
+          <p class="join-url">Ouvrez <strong id="join-url"></strong><button type="button" class="copy-button" id="join-copy" aria-label="Copier le lien de la séance" title="Copier le lien">
+              <svg class="icon-copy" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+              <svg class="icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button></p>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+          <p class="join-code-label muted">code</p>
+          <p class="join-code" id="join-code"></p>
+          <p class="small"><a id="self-vote" target="_blank" rel="noopener">Voter aussi sur cet appareil</a></p>
+        </section>
+
+        <section class="panel live-panel" aria-labelledby="live-title">
+          <div class="live-head">
+            <p class="eyebrow" id="live-eyebrow"></p>
+            <h2 class="live-title" id="live-title"></h2>
+          </div>
+          <div class="counters" id="counters">
+            <p class="counter"><strong id="count-votes">0</strong><span id="count-votes-label">vote</span></p>
+            <p class="counter"><strong id="count-online">0</strong><span id="count-online-label">connecté</span></p>
+          </div>
+          <p class="live-hint muted" id="live-hint"></p>
+          <div id="host-results" class="results" hidden></div>
+          <div class="pick-box" id="pick-box" hidden>
+            <h3>Niveau retenu par l'équipe</h3>
+            <div class="picks" id="picks"></div>
+            <button type="button" class="button button-primary button-large" id="agree"></button>
+          </div>
+          <div class="live-actions">
+            <button type="button" class="button button-primary button-large" id="reveal">Révéler</button>
+            <button type="button" class="button button-primary button-large" id="next">Lancer le vote</button>
+            <button type="button" class="button button-ghost" id="revote">Revoter</button>
+            <button type="button" class="button button-ghost" id="reopen">Rouvrir pour un retardataire</button>
+            <button type="button" class="button button-ghost" id="cancel">Annuler ce vote</button>
+          </div>
+          <p class="hint is-error" id="host-error" role="alert"></p>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="board-title">
+        <div class="panel-head">
+          <h2 id="board-title">Delegation board <span class="muted" id="board-count"></span></h2>
+          <button type="button" class="button button-ghost button-small" id="copy-summary" hidden>Copier le board</button>
+        </div>
+        <ul class="board" id="board-list"></ul>
+        <form class="add-form" id="add-form" novalidate>
+          <label class="visually-hidden" for="add-input">Nouvelle décision</label>
+          <input id="add-input" maxlength="100" autocomplete="off" placeholder="Ajouter une décision">
+          <button type="submit" class="button button-ghost">Ajouter</button>
+        </form>
+        <p class="hint is-error" id="add-error" role="alert"></p>
+        <div class="examples-box" id="examples-box" hidden>
+          <p class="muted small">Exemples :</p>
+          <div class="examples" id="examples"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button class="button button-ghost" value="cancel">Annuler</button>
+        <button class="button button-primary button-danger-solid" value="ok" id="confirm-ok">Confirmer</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

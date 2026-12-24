@@ -1,0 +1,9 @@
+{
+  "name": "delegation-poker",
+  "private": true,
+  "type": "module",
+  "description": "Delegation poker : décider en équipe qui décide quoi, sans publicité",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,17 @@
+schema: spec-driven
+
+# Project context: constraints an agent cannot infer from the code.
+context: |
+  Rédiger tous les artefacts OpenSpec (proposal, design, specs, tasks) en français.
+  Delegation poker (Management 3.0) pour clarifier en équipe qui décide quoi, sans publicité, dépôt public.
+  Prénom demandé, sans compte : les votes extrêmes s'expliquent à voix haute. Un participant peut se déclarer manager.
+  L'équipe choisit le niveau retenu : la moyenne n'est qu'une présélection.
+  Textes et dessins des cartes originaux : ne pas reprendre les cartes officielles de Management 3.0.
+  Modèle : le dépôt vote-confiance, dont ce dépôt reprend l'architecture, le style et les tests.
+  Séances supprimées après 180 jours (30 pour les outils frères), pour relire le board plus tard.
+  Hébergement : site statique sur GitHub Pages (https://agileroy.github.io/delegation-poker/).
+  Temps réel : Firebase Realtime Database, projet roti-vleroy partagé. Les règles sont publiées uniquement depuis le
+  dépôt roti (branche delegation), puis recopiées dans tests/database.rules.json.
+  Aucun autre service tiers (ni police web, ni CDN, ni traceur, ni publicité). HTTPS (port 443) uniquement.
+  Stack : HTML/CSS/JavaScript vanilla en modules ES, sans framework ni étape de build (dossier site/).
+  Tests : npm test, à faire évoluer avec chaque changement ; la publication est bloquée si un test échoue.
